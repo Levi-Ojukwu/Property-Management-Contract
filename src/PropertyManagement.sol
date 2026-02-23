@@ -48,12 +48,14 @@ contract PropertyManagement is LeviToken {
         _; 
     }
 
-    function createProperty(string memory _name, string memory _location, uint256 _price) public onlyOwner {
+    function createProperty(string memory _name, string memory _location, uint256 _price) public onlyOwner returns(string memory, string memory, uint256) {
         property_Id = property_Id + 1;
 
         properties.push(Property(property_Id, _name, _location, _price, msg.sender, true, false));
 
         emit PropertyListed(_name, _location, _price);
+
+        return (_name, _location, _price);
     } 
 
     function buyProperty(uint8 _id) public {
@@ -86,11 +88,17 @@ contract PropertyManagement is LeviToken {
             revert ALREADY_SOLD();
         }
 
-        for (uint8 i = _id - 1; i < properties.length - 1; i++) {
-            properties[i] = properties[i + 1];
+        for (uint8 i; i < properties.length; i++) {
+            if (properties[i].id == _id) {
+                properties[i] = properties[properties.length - 1];
+                properties.pop();
+            }
         }
 
         emit propertyRemoved(property.name, property.location);
     }
-    
+
+    function getAllProperties() public view returns (Property[] memory) {
+        return properties;
+    }
 }
